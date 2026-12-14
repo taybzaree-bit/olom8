@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آزمون علوم تجربی هشتم — فصل ۱ تا ۵</title>
+
+<style>
+  :root{
+    --ink:#1f2937;
+    --muted:#64748b;
+    --line:#cbd5e1;
+    --accent:#7c3aed;
+    --good:#15803d;
+    --warn:#dc2626;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    background:#eef2f6;
+    color:var(--ink);
+    font-family:"Vazirmatn","IRANSans",Tahoma,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.9;
+  }
+
+  /* ===== نوار زمان‌سنج چسبان ===== */
+  .timerbar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:linear-gradient(90deg,#7c3aed,#4f46e5);
+    color:#fff;
+    padding:10px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    font-size:15px;
+    box-shadow:0 4px 14px rgba(15,23,42,.18);
+    flex-wrap:wrap;
+  }
+  .timerbar b{font-size:13px;opacity:.9;font-weight:600}
+  #timer{
+    font-family:"Consolas",monospace;
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:2px;
+    background:rgba(255,255,255,.18);
+    padding:2px 14px;
+    border-radius:8px;
+  }
+  .timerbar.low{background:linear-gradient(90deg,#dc2626,#b91c1c)}
+  .timerbar .status{font-size:13px;opacity:.92}
+
+  .page{
+    max-width:820px;
+    margin:24px auto;
+    background:#fff;
+    padding:32px 36px 40px;
+    border-radius:14px;
+    box-shadow:0 10px 30px rgba(15,23,42,.12);
+  }
+
+  /* ---------- سرصفحه ---------- */
+  .head{
+    text-align:center;
+    border-bottom:3px double var(--accent);
+    padding-bottom:14px;
+  }
+  .head .school{font-size:13px;color:var(--muted);letter-spacing:.5px}
+  .head h1{font-size:22px;margin:6px 0 2px}
+  .head .sub{font-size:14px;color:#475569}
+  .head .teacher{font-size:14px;margin-top:8px}
+  .head .teacher b{color:var(--accent)}
+
+  /* ---------- مشخصات دانش‌آموز ---------- */
+  .info{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px 24px;
+    margin:20px 0 10px;
+    font-size:14px;
+  }
+  .field{display:flex;align-items:flex-end;gap:6px;flex:1 1 220px}
+  .field label{white-space:nowrap;color:#334155}
+  .field input{
+    flex:1;
+    border:none;
+    border-bottom:1px dotted var(--line);
+    background:transparent;
+    font-family:inherit;
+    font-size:14px;
+    padding:2px 4px;
+    outline:none;
+  }
+  .field input:focus{border-bottom-color:var(--accent)}
+
+  /* ---------- سؤالات ---------- */
+  .questions{
+    list-style:none;
+    counter-reset:q;
+    padding:0;
+    margin:22px 0 0;
+  }
+  .q{
+    counter-increment:q;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    padding:14px 16px 12px;
+    margin-bottom:14px;
+    break-inside:avoid;
+  }
+  .q-text{
+    margin:0 0 10px;
+    font-weight:600;
+  }
+  .q-text::before{
+    content:"سؤال " counter(q) " — ";
+    color:var(--accent);
+  }
+
+  .options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px 14px;
+  }
+  @media (max-width:560px){
+    .options{grid-template-columns:1fr}
+    .page{padding:20px}
+  }
+
+  .options label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border:1px solid #e2e8f0;
+    border-radius:8px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .options label:hover{background:#f1f5f9;border-color:var(--line)}
+  .options input{accent-color:var(--accent);cursor:pointer}
+
+  /* نمایش پاسخ صحیح */
+  .options label.correct{
+    background:#dcfce7;
+    border-color:var(--good);
+    font-weight:700;
+  }
+  .options label.wrong{
+    background:#fee2e2;
+    border-color:var(--warn);
+  }
+
+  /* ---------- دکمه‌ها ---------- */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-top:22px;
+  }
+  button{
+    font-family:inherit;
+    font-size:14px;
+    padding:9px 20px;
+    border-radius:9px;
+    border:1px solid var(--accent);
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+    transition:.15s;
+  }
+  button.ghost{background:#fff;color:var(--accent)}
+  button:hover{opacity:.88}
+  button:disabled{opacity:.4;cursor:not-allowed}
+
+  .result{
+    text-align:center;
+    margin-top:14px;
+    font-weight:700;
+    color:var(--good);
+    min-height:24px;
+  }
+
+  .foot{
+    margin-top:24px;
+    padding-top:12px;
+    border-top:1px dashed var(--line);
+    text-align:center;
+    font-size:13px;
+    color:var(--muted);
+  }
+
+  /* پیام پایان زمان */
+  .timeup{
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#991b1b;
+    text-align:center;
+    padding:10px;
+    border-radius:9px;
+    margin-top:16px;
+    font-weight:700;
+    display:none;
+  }
+  .timeup.show{display:block}
+
+  /* ---------- چاپ ---------- */
+  @page{size:A4;margin:12mm}
+  @media print{
+    body{background:#fff;font-size:13px}
+    .page{max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none}
+    .no-print{display:none !important}
+    .q{border-color:#cbd5e1}
+    .options label{border-color:#e2e8f0}
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== زمان‌سنج ===== -->
+<div class="timerbar no-print" id="timerbar">
+  <span>⏱ زمان باقی‌ماندهٔ آزمون</span>
+  <span id="timer">۶۰:۰۰</span>
+  <span class="status" id="status">در حال آزمون…</span>
+</div>
+
+<div class="page">
+
+  <!-- ===== صفحه اول: سرصفحه و مشخصات ===== -->
+  <header class="head">
+    <div class="school">ادارهٔ آموزش و پرورش — دبیرستان دورهٔ اول</div>
+    <h1>آزمون علوم تجربی پایهٔ هشتم</h1>
+    <div class="sub">از فصل ۱ تا ۵ — ۲۰ سؤال چهارگزینه‌ای — هر سؤال ۱ نمره — مدت: ۶۰ دقیقه</div>
+    <div class="teacher">دبیر: <b>طیب زارعی</b></div>
+  </header>
+
+  <section class="info">
+    <div class="field">
+      <label for="name">نام و نام خانوادگی:</label>
+      <input id="name" type="text">
+    </div>
+    <div class="field">
+      <label for="cls">کلاس:</label>
+      <input id="cls" type="text">
+    </div>
+    <div class="field">
+      <label for="date">تاریخ:</label>
+      <input id="date" type="text">
+    </div>
+  </section>
+
+  <!-- ===== سؤالات ===== -->
+  <ol class="questions">
+
+    <!-- ۱ — فصل ۱ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">کدام‌یک مخلوط ناهمگن است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q1" value="الف"><span>الف) آب و شکر</span></label>
+        <label><input type="radio" name="q1" value="ب"><span>ب) آب و روغن</span></label>
+        <label><input type="radio" name="q1" value="ج"><span>ج) آب و نمک</span></label>
+        <label><input type="radio" name="q1" value="د"><span>د) هوا</span></label>
+      </div>
+    </li>
+
+    <!-- ۲ — فصل ۱ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">برای جدا کردن نمک از آب نمک، مناسب‌ترین روش کدام است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q2" value="الف"><span>الف) تبخیر</span></label>
+        <label><input type="radio" name="q2" value="ب"><span>ب) صاف کردن</span></label>
+        <label><input type="radio" name="q2" value="ج"><span>ج) سرریز کردن</span></label>
+        <label><input type="radio" name="q2" value="د"><span>د) آهنربا</span></label>
+      </div>
+    </li>
+
+    <!-- ۳ — فصل ۱ -->
+    <li class="q" data-answer="ج">
+      <p class="q-text">برای جدا کردن براده‌های آهن از ماسه از چه روشی استفاده می‌شود؟</p>
+      <div class="options">
+        <label><input type="radio" name="q3" value="الف"><span>الف) تقطیر</span></label>
+        <label><input type="radio" name="q3" value="ب"><span>ب) تبلور</span></label>
+        <label><input type="radio" name="q3" value="ج"><span>ج) آهنربا</span></label>
+        <label><input type="radio" name="q3" value="د"><span>د) صاف کردن</span></label>
+      </div>
+    </li>
+
+    <!-- ۴ — فصل ۱ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">اندازهٔ ذرات حل‌شونده در یک محلول چقدر است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q4" value="الف"><span>الف) بزرگ‌تر از ۱۰۰۰ نانومتر</span></label>
+        <label><input type="radio" name="q4" value="ب"><span>ب) کمتر از ۱ نانومتر</span></label>
+        <label><input type="radio" name="q4" value="ج"><span>ج) بین ۱ تا ۱۰۰۰ نانومتر</span></label>
+        <label><input type="radio" name="q4" value="د"><span>د) همیشه بیشتر از ۱ سانتی‌متر</span></label>
+      </div>
+    </li>
+
+    <!-- ۵ — فصل ۱ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">کدام‌یک کلوئید است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q5" value="الف"><span>الف) شیر</span></label>
+        <label><input type="radio" name="q5" value="ب"><span>ب) آب نمک</span></label>
+        <label><input type="radio" name="q5" value="ج"><span>ج) هوا</span></label>
+        <label><input type="radio" name="q5" value="د"><span>د) محلول شکر</span></label>
+      </div>
+    </li>
+
+    <!-- ۶ — فصل ۲ -->
+    <li class="q" data-answer="ج">
+      <p class="q-text">کدام‌یک تغییر شیمیایی است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q6" value="الف"><span>الف) ذوب یخ</span></label>
+        <label><input type="radio" name="q6" value="ب"><span>ب) خرد شدن شیشه</span></label>
+        <label><input type="radio" name="q6" value="ج"><span>ج) زنگ زدن آهن</span></label>
+        <label><input type="radio" name="q6" value="د"><span>د) تبخیر آب</span></label>
+      </div>
+    </li>
+
+    <!-- ۷ — فصل ۲ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">برای انجام عمل سوختن به کدام گاز نیاز است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q7" value="الف"><span>الف) اکسیژن</span></label>
+        <label><input type="radio" name="q7" value="ب"><span>ب) نیتروژن</span></label>
+        <label><input type="radio" name="q7" value="ج"><span>ج) کربن دی‌اکسید</span></label>
+        <label><input type="radio" name="q7" value="د"><span>د) هلیوم</span></label>
+      </div>
+    </li>
+
+    <!-- ۸ — فصل ۲ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">کدام گاز باعث تیره شدن آب آهک می‌شود؟</p>
+      <div class="options">
+        <label><input type="radio" name="q8" value="الف"><span>الف) اکسیژن</span></label>
+        <label><input type="radio" name="q8" value="ب"><span>ب) کربن دی‌اکسید</span></label>
+        <label><input type="radio" name="q8" value="ج"><span>ج) نیتروژن</span></label>
+        <label><input type="radio" name="q8" value="د"><span>د) هیدروژن</span></label>
+      </div>
+    </li>
+
+    <!-- ۹ — فصل ۲ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">سوختن کامل متان چه فرآورده‌هایی تولید می‌کند؟</p>
+      <div class="options">
+        <label><input type="radio" name="q9" value="الف"><span>الف) کربن مونوکسید و آب</span></label>
+        <label><input type="radio" name="q9" value="ب"><span>ب) کربن دی‌اکسید و آب</span></label>
+        <label><input type="radio" name="q9" value="ج"><span>ج) کربن و هیدروژن</span></label>
+        <label><input type="radio" name="q9" value="د"><span>د) فقط کربن دی‌اکسید</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۰ — فصل ۲ -->
+    <li class="q" data-answer="د">
+      <p class="q-text">کدام‌یک تغییر فیزیکی است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q10" value="الف"><span>الف) پختن غذا</span></label>
+        <label><input type="radio" name="q10" value="ب"><span>ب) زنگ زدن آهن</span></label>
+        <label><input type="radio" name="q10" value="ج"><span>ج) سوختن کاغذ</span></label>
+        <label><input type="radio" name="q10" value="د"><span>د) ذوب شدن یخ</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۱ — فصل ۳ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">ذره‌های سازندهٔ اتم کدام‌اند؟</p>
+      <div class="options">
+        <label><input type="radio" name="q11" value="الف"><span>الف) پروتون، نوترون و الکترون</span></label>
+        <label><input type="radio" name="q11" value="ب"><span>ب) فقط پروتون و الکترون</span></label>
+        <label><input type="radio" name="q11" value="ج"><span>ج) فقط نوترون</span></label>
+        <label><input type="radio" name="q11" value="د"><span>د) پروتون و نوترون</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۲ — فصل ۳ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">بار الکتریکی پروتون چگونه است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q12" value="الف"><span>الف) مثبت</span></label>
+        <label><input type="radio" name="q12" value="ب"><span>ب) منفی</span></label>
+        <label><input type="radio" name="q12" value="ج"><span>ج) خنثی</span></label>
+        <label><input type="radio" name="q12" value="د"><span>د) متغیر</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۳ — فصل ۳ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">عدد اتمی هر عنصر برابر با تعداد کدام ذره است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q13" value="الف"><span>الف) نوترون‌ها</span></label>
+        <label><input type="radio" name="q13" value="ب"><span>ب) پروتون‌ها</span></label>
+        <label><input type="radio" name="q13" value="ج"><span>ج) الکترون‌ها و نوترون‌ها</span></label>
+        <label><input type="radio" name="q13" value="د"><span>د) جرم اتم</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۴ — فصل ۳ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">ایزوتوپ‌های یک عنصر در تعداد کدام ذره با هم تفاوت دارند؟</p>
+      <div class="options">
+        <label><input type="radio" name="q14" value="الف"><span>الف) پروتون</span></label>
+        <label><input type="radio" name="q14" value="ب"><span>ب) نوترون</span></label>
+        <label><input type="radio" name="q14" value="ج"><span>ج) الکترون</span></label>
+        <label><input type="radio" name="q14" value="د"><span>د) همهٔ ذرات</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۵ — فصل ۳ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">در یک اتم خنثی، تعداد پروتون‌ها با تعداد کدام ذره برابر است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q15" value="الف"><span>الف) نوترون‌ها</span></label>
+        <label><input type="radio" name="q15" value="ب"><span>ب) الکترون‌ها</span></label>
+        <label><input type="radio" name="q15" value="ج"><span>ج) نوترون‌ها و الکترون‌ها</span></label>
+        <label><input type="radio" name="q15" value="د"><span>د) هیچ‌کدام</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۶ — فصل ۴ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">واحد ساختاری دستگاه عصبی کدام است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q16" value="الف"><span>الف) نورون</span></label>
+        <label><input type="radio" name="q16" value="ب"><span>ب) استخوان</span></label>
+        <label><input type="radio" name="q16" value="ج"><span>ج) ماهیچه</span></label>
+        <label><input type="radio" name="q16" value="د"><span>د) غضروف</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۷ — فصل ۴ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">مرکز تعادل بدن در کدام بخش مغز قرار دارد؟</p>
+      <div class="options">
+        <label><input type="radio" name="q17" value="الف"><span>الف) مخ</span></label>
+        <label><input type="radio" name="q17" value="ب"><span>ب) مخچه</span></label>
+        <label><input type="radio" name="q17" value="ج"><span>ج) بصل‌النخاع</span></label>
+        <label><input type="radio" name="q17" value="د"><span>د) نخاع</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۸ — فصل ۴ -->
+    <li class="q" data-answer="ب">
+      <p class="q-text">کدام بخش نورون پیام عصبی را دریافت می‌کند؟</p>
+      <div class="options">
+        <label><input type="radio" name="q18" value="الف"><span>الف) آکسون</span></label>
+        <label><input type="radio" name="q18" value="ب"><span>ب) دندریت</span></label>
+        <label><input type="radio" name="q18" value="ج"><span>ج) غلاف میلین</span></label>
+        <label><input type="radio" name="q18" value="د"><span>د) پایانهٔ آکسون</span></label>
+      </div>
+    </li>
+
+    <!-- ۱۹ — فصل ۴ -->
+    <li class="q" data-answer="الف">
+      <p class="q-text">دستگاه عصبی مرکزی شامل کدام اعضا است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q19" value="الف"><span>الف) مغز و نخاع</span></label>
+        <label><input type="radio" name="q19" value="ب"><span>ب) مغز و اعصاب</span></label>
+        <label><input type="radio" name="q19" value="ج"><span>ج) نخاع و اعصاب</span></label>
+        <label><input type="radio" name="q19" value="د"><span>د) فقط مغز</span></label>
+      </div>
+    </li>
+
+    <!-- ۲۰ — فصل ۵ -->
+    <li class="q" data-answer="د">
+      <p class="q-text">کدام‌یک اندام حسی است؟</p>
+      <div class="options">
+        <label><input type="radio" name="q20" value="الف"><span>الف) کبد</span></label>
+        <label><input type="radio" name="q20" value="ب"><span>ب) کلیه</span></label>
+        <label><input type="radio" name="q20" value="ج"><span>ج) روده</span></label>
+        <label><input type="radio" name="q20" value="د"><span>د) پوست</span></label>
+      </div>
+    </li>
+
+  </ol>
+
+  <!-- ===== دکمه‌ها ===== -->
+  <div class="toolbar no-print">
+    <button type="button" id="btnFinish" onclick="finishExam()">پایان آزمون و نمایش پاسخ‌ها</button>
+    <button type="button" class="ghost" onclick="window.print()">چاپ آزمون</button>
+  </div>
+
+  <div class="result no-print" id="result"></div>
+  <div class="timeup" id="timeup">
+    ⏰ زمان آزمون به پایان رسید — پاسخ‌های صحیح نمایش داده شد.
+  </div>
+
+  <footer class="foot">
+    موفق باشید — دبیر: طیب زارعی
+  </footer>
+
+</div>
+
+<script>
+  const questions = document.querySelectorAll('.q');
+  const timerEl   = document.getElementById('timer');
+  const timerbar  = document.getElementById('timerbar');
+  const statusEl  = document.getElementById('status');
+  const resultEl  = document.getElementById('result');
+  const timeupEl  = document.getElementById('timeup');
+  const btnFinish = document.getElementById('btnFinish');
+
+  /* ====== زمان‌سنج: ۶۰ دقیقه ====== */
+  const DURATION = 60 * 60;   // ثانیه
+  let timeLeft   = DURATION;
+  let finished   = false;
+
+  function toFa(str){
+    const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    return String(str).replace(/[0-9]/g, d => fa[+d]);
+  }
+
+  function showTimer(){
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    timerEl.textContent = toFa(String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0'));
+
+    if (timeLeft <= 5 * 60) timerbar.classList.add('low');
+    if (timeLeft <= 10 * 60 && timeLeft > 0){
+      statusEl.textContent = '⚠ کمتر از ۱۰ دقیقه باقی است…';
+    }
+  }
+
+  showTimer();
+  const interval = setInterval(() => {
+    if (finished) return;
+    timeLeft--;
+    showTimer();
+    if (timeLeft <= 0){
+      clearInterval(interval);
+      finishExam(true);       // پایان خودکار
+    }
+  }, 1000);
+
+  /* ====== نمایش پاسخ صحیح ====== */
+  function correctAnswers(){
+    questions.forEach(q => {
+      const answer = q.dataset.answer;
+      q.querySelectorAll('.options label').forEach(label => {
+        const input = label.querySelector('input');
+        label.classList.toggle('correct', input.value === answer);
+      });
+    });
+  }
+
+  /* ====== پایان آزمون (دستی یا خودکار) ====== */
+  function finishExam(auto = false){
+    if (finished) return;
+    finished = true;
+
+    // غیرفعال کردن گزینه‌ها
+    document.querySelectorAll('.options input').forEach(i => i.disabled = true);
+    btnFinish.disabled = true;
+    statusEl.textContent = '⛔ آزمون پایان یافت';
+
+    // نمایش پاسخ صحیح
+    correctAnswers();
+
+    if (auto){
+      timeupEl.classList.add('show');
+      resultEl.textContent = 'زمان آزمون به پایان رسید — پاسخ‌های صحیح سبز نمایش داده شد.';
+    } else {
+      resultEl.textContent = 'آزمون توسط شما به پایان رسید — پاسخ‌های صحیح سبز نمایش داده شد.';
+    }
+  }
+</script>
+</body>
+  </html>
